@@ -11,7 +11,7 @@
 #include <cstdint>
 
 constexpr uint16_t MinimumSendThreshold_mm = 3;
-constexpr uint32_t SendPeriodicInterval_ms = 1000;
+constexpr uint32_t SendPeriodicInterval_ms = 5 * 60 * 1000; // send periodic every 5 minutes
 
 #define MANUFACTURER 0xC9   //!< Elsner
 #define DEVICETYPE   0x1013 //!< KNX SO250 basic

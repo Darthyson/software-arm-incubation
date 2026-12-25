@@ -16,7 +16,7 @@
 
 MASK0701 bcu;
 
-constexpr uint8_t COMOBJ_1_MESSWERT_IN_METER_AUSGANG = 3;
+constexpr uint8_t COMOBJ_3_MESSWERT_IN_METER_AUSGANG = 3;
 constexpr uint8_t COMOBJ_6_SENSORSTOERUNG_AUSGANG = 6;
 constexpr uint8_t COMOBJ_56_SOFTWARE_VERSION_AUSGANG = 56;
 
@@ -86,14 +86,14 @@ bool sendStatusIfChanged(VL53L4CD_Error newStatus)
 
 bool sendRangeIfChanged(float newRange, float delta)
 {
-    float currentRange = dpt14ToFloat(bcu.comObjects->objectRead(COMOBJ_1_MESSWERT_IN_METER_AUSGANG));
+    float currentRange = dpt14ToFloat(bcu.comObjects->objectRead(COMOBJ_3_MESSWERT_IN_METER_AUSGANG));
     ///\todo use fabsf of cmath
     ///if (fabsf(currentRange - newRange) < delta)
     if (abs(currentRange - newRange) < delta)
     {
         return false;
     }
-    bcu.comObjects->objectWrite(COMOBJ_1_MESSWERT_IN_METER_AUSGANG, floatToDpt14(newRange));
+    bcu.comObjects->objectWrite(COMOBJ_3_MESSWERT_IN_METER_AUSGANG, floatToDpt14(newRange));
 /*
     serial.print("COMOBJ_1_MESSWERT_IN_METER_AUSGANG: ", newRange, 1);
     serial.print(" (DPT14) ", static_cast<unsigned int>(floatToDpt14(newRange)), HEX, 8);
@@ -150,12 +150,12 @@ void checkPeriodic(void)
 {
     processSensorResults();
 
-    // TODO this is just for testing
     if (!sendPeriodicTimer.expired())
     {
         return;
     }
-    //bcu.comObjects->objectWrite(OBJ_FILL_LEVEL_CALIBRATED_m3, rcParamMsg.level_m3_CalibratedToDPT());
+    bcu.comObjects->objectWrite(COMOBJ_3_MESSWERT_IN_METER_AUSGANG,
+                                bcu.comObjects->objectRead(COMOBJ_3_MESSWERT_IN_METER_AUSGANG));
     sendPeriodicTimer.start(SendPeriodicInterval_ms);
 }
 
@@ -167,7 +167,7 @@ void initApplication(void)
 
     initSerialDebug();
 
-    bcu.comObjects->objectWrite(COMOBJ_1_MESSWERT_IN_METER_AUSGANG, 0U);
+    bcu.comObjects->objectWrite(COMOBJ_3_MESSWERT_IN_METER_AUSGANG, 0U);
     bcu.comObjects->objectWrite(COMOBJ_6_SENSORSTOERUNG_AUSGANG, true);
     bcu.comObjects->objectWrite(COMOBJ_56_SOFTWARE_VERSION_AUSGANG, VL53L4CD_ERROR_TIMEOUT);
 
